@@ -1,0 +1,22 @@
+# User documents, OCR results, generated drafts, and the local database
+/data/
+
+# Visual Studio and Python local state
+/.vs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Frontend dependencies and local environment settings
+/frontend/node_modules/
+.env
+.env.*
+!.env.example
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log

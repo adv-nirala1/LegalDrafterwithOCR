@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Legal Drafter CHC</title>
+  <script type="text/javascript" src="../v1/plugins.js"></script>
+  <script type="text/javascript" src="../v1/plugins-ui.js"></script>
+  <link rel="stylesheet" href="../v1/plugins.css" />
+  <style>
+    body { font-family: system-ui, "Segoe UI", sans-serif; margin: 10px; font-size: 12px; color: #1e1b24; }
+    h3 { margin: 8px 0 6px; font-size: 13px; color: #2c1e35; border-bottom: 1px solid #e5e0ea; padding-bottom: 4px; }
+    label { display: block; margin: 6px 0 3px; font-weight: 600; color: #555; }
+    select, input, button { width: 100%; padding: 7px 8px; border-radius: 6px; border: 1px solid #ccc; font-size: 12px; box-sizing: border-box; }
+    button { background: #e95420; color: #fff; border: 0; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    button.sec { background: #2c1e35; }
+    button.out { background: #fff; color: #2c1e35; border: 1px solid #ccc; }
+    #msg { margin-top: 8px; font-size: 11px; color: #15803d; }
+  </style>
+</head>
+<body>
+  <h3>1. Insert Cause Title (from ID OCR)</h3>
+  <label>Scanned ID Card</label>
+  <select id="idSelect"><option value="">Loading...</option></select>
+  <label>Party Role</label>
+  <select id="roleSelect">
+    <option value="PETITIONER">PETITIONER</option>
+    <option value="APPLICANT">APPLICANT</option>
+    <option value="APPELLANT">APPELLANT</option>
+  </select>
+  <button id="btnInsertId">Insert Cause Title at Cursor</button>
+
+  <h3>2. Auto-Draft from Court / Impugned Order</h3>
+  <label>Draft Type</label>
+  <select id="draftKind">
+    <option value="BAIL">High Court Bail (483 BNSS)</option>
+    <option value="ABAIL">Anticipatory Bail (482 BNSS)</option>
+    <option value="WPS">Writ Petition (Service) — Art. 226</option>
+    <option value="WPC">Writ Petition (Civil) — Art. 226</option>
+  </select>
+  <label>Upload Order PDF / Scan</label>
+  <input id="orderFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" />
+  <button id="btnDraftOrder">OCR Order & Insert Draft</button>
+
+  <h3>3. Court Page Setup</h3>
+  <button class="sec" id="btnFormat">Apply CHC Page Setup (8.5x14, 2" Margin)</button>
+  <button class="out" id="btnRefresh">Refresh ID List</button>
+  <div id="msg"></div>
+
+  <script src="plugin.js"></script>
+</body>
+</html>

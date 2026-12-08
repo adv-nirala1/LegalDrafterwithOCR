@@ -1,0 +1,236 @@
+[
+ [
+  "kind",
+  "Draft type",
+  "sel"
+ ],
+ [
+  "caseNo",
+  "Case no. (blank if not registered)",
+  "in"
+ ],
+ [
+  "year",
+  "Year",
+  "in"
+ ],
+ [
+  "district",
+  "District where the matter arose (R.124)",
+  "in"
+ ],
+ [
+  "counsel",
+  "Counsel",
+  "in"
+ ],
+ [
+  "place",
+  "Place",
+  "in"
+ ],
+ [
+  "date",
+  "Date of drafting (dd.mm.yyyy)",
+  "in"
+ ],
+ [
+  "nextDate",
+  "Next hearing date (diary, dd.mm.yyyy)",
+  "in"
+ ],
+ [
+  "title",
+  "Document title (blank = standard title for this type)",
+  "in"
+ ],
+ [
+  "pname",
+  "Party short title",
+  "in"
+ ],
+ [
+  "ppart",
+  "Full particulars: name, parentage, age, address with police station and post office",
+  "a",
+  3
+ ],
+ [
+  "resp",
+  "Opposite parties, one per line",
+  "a",
+  4
+ ],
+ [
+  "crimeNo",
+  "Crime no.",
+  "in",
+  0,
+  "BAIL|ABAIL|CRR|CRMP"
+ ],
+ [
+  "ps",
+  "Police station",
+  "in",
+  0,
+  "BAIL|ABAIL|CRR|CRMP"
+ ],
+ [
+  "offence",
+  "Offence under section",
+  "in",
+  0,
+  "BAIL|ABAIL|CRR|CRMP"
+ ],
+ [
+  "baNo",
+  "Lower court case no. / B.A. no.",
+  "in",
+  0,
+  "BAIL|ABAIL|CRR|CRMP"
+ ],
+ [
+  "coacc",
+  "Co-accused: bail pending or disposed in the High Court (R.120); write \"no co-accused\" if none",
+  "a",
+  2,
+  "BAIL|ABAIL"
+ ],
+ [
+  "courtBelow",
+  "Court and judge below, case no. and date of order (R.87)",
+  "a",
+  2,
+  "SA|CRR"
+ ],
+ [
+  "valueApp",
+  "Value of appeal and court fee affixed (R.87)",
+  "in",
+  0,
+  "SA"
+ ],
+ [
+  "sqol",
+  "Substantial question(s) of law (R.87)",
+  "a",
+  3,
+  "SA"
+ ],
+ [
+  "orderTxt",
+  "Head 3: order or cause challenged",
+  "a",
+  4,
+  "WPS|WPC"
+ ],
+ [
+  "brief",
+  "Subject matter in brief",
+  "a",
+  4,
+  "WPS|WPC"
+ ],
+ [
+  "caveat",
+  "Caveat statement (head 4; also used in the interim application, R.143(2))",
+  "a",
+  2
+ ],
+ [
+  "remedies",
+  "Head 5: remedies exhausted",
+  "a",
+  2,
+  "WPS|WPC"
+ ],
+ [
+  "prev",
+  "Earlier proceedings: writ head 6; prior bail applications (R.120); revision (R.95)",
+  "a",
+  2
+ ],
+ [
+  "delay",
+  "Head 7: delay",
+  "a",
+  2,
+  "WPS|WPC"
+ ],
+ [
+  "events",
+  "Dates and events, one per line: date | event",
+  "a",
+  6
+ ],
+ [
+  "laws",
+  "Relevant provisions of law (R.44(1))",
+  "a",
+  2,
+  "WPS|WPC"
+ ],
+ [
+  "auth",
+  "Authorities and judgments relied on (R.44(1))",
+  "a",
+  2,
+  "WPS|WPC"
+ ],
+ [
+  "synopsis",
+  "Synopsis",
+  "a",
+  5
+ ],
+ [
+  "facts",
+  "Facts, one paragraph per line",
+  "a",
+  8
+ ],
+ [
+  "grounds",
+  "Grounds, one per line",
+  "a",
+  6
+ ],
+ [
+  "reliefs",
+  "Reliefs / prayer, one per line",
+  "a",
+  4
+ ],
+ [
+  "annex",
+  "Annexures, one per line: key | description | colly (optional)",
+  "a",
+  5
+ ],
+ [
+  "ia",
+  "Interim application with this draft (optional)",
+  "sel2"
+ ],
+ [
+  "iaTitle",
+  "Interim application: title (custom only)",
+  "in",
+  0,
+  "ia"
+ ],
+ [
+  "iaGrounds",
+  "Interim application: paragraphs, one per line",
+  "a",
+  4,
+  "ia"
+ ],
+ [
+  "iaPrayer",
+  "Interim application: prayer",
+  "a",
+  3,
+  "ia"
+ ]
+]

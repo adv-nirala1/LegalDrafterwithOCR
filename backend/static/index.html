@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LegalDrafterOCR — Smart Document OCR & CHC Legal Drafter</title>
+  <style>
+    :root {
+      --bg: #f3f1ef; --surface: #ffffff; --ink: #2e2e2e; --muted: #70676d;
+      --brand: #2c001e; --accent: #e95420; --border: #ded9d6;
+      --ok: #15803d; --warn: #b45309; --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Ubuntu, "Segoe UI", Cantarell, system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    header {
+      background: var(--brand); color: #fff; padding: 12px 20px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    header .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    header .pill {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    }
+    header .sp { flex: 1; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    .app-links { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .app-links a { color: #fff; text-decoration: none; font-size: 13px; font-weight: 650; padding: 8px 11px; border-radius: 7px; }
+    .app-links a:hover, .app-links a.active { background: rgba(255,255,255,0.14); }
+    @media (max-width: 760px) { header { gap: 8px; padding: 10px 12px; } .app-links { order: 2; width: 100%; margin-left: 0; } .app-links a { flex: 1; text-align: center; padding: 7px 4px; font-size: 12px; } header .sp { display: none; } }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .stat .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .val { font-size: 28px; font-weight: 800; margin-top: 4px; color: var(--brand); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 2px solid var(--border); margin-bottom: 16px; }
+    .tab {
+      border: 0; background: transparent; padding: 10px 15px; font-size: 14px; font-weight: 650;
+      color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;
+    }
+    .tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+    .panel { display: none; }
+    .panel.on { display: block; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 16px; color: var(--brand); }
+    .drop {
+      border: 2px dashed var(--accent); border-radius: 12px; padding: 28px 16px;
+      text-align: center; cursor: pointer; background: #fff8f5;
+    }
+    .drop.drag { background: #ffede5; }
+    .btn {
+      background: var(--accent); color: #fff; border: 0; padding: 9px 14px;
+      border-radius: 8px; font-weight: 650; cursor: pointer; font-size: 13px;
+    }
+    .btn.sec { background: #334155; }
+    .btn.out { background: #fff; color: var(--brand); border: 1px solid var(--border); }
+    .btn.ok { background: var(--ok); }
+    .btn.err { background: var(--err); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    label { display: block; font-size: 12px; font-weight: 650; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-family: inherit; font-size: 13px; background: #fff; color: var(--ink);
+    }
+    .fg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .fg { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #faf9fb; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: #ede9fe; color: #5b21b6;
+    }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.err { background: #fee2e2; color: #991b1b; }
+    .feed {
+      max-height: 180px; overflow-y: auto; background: #0f172a; color: #e2e8f0;
+      font-family: ui-monospace, monospace; font-size: 12px; padding: 10px; border-radius: 8px;
+    }
+    .preview-img {
+      width: 100%; max-height: 300px; object-fit: contain; background: #111; border-radius: 8px;
+    }
+    .prog { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .prog > div { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s; }
+    #toast {
+      position: fixed; bottom: 18px; right: 18px; background: var(--brand); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    html.auth-pending body > :not(#gate) { visibility: hidden !important; }
+    .ocr-progress-footer { position: fixed; z-index: 22; bottom: 46px; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -2px 8px #0002; color: var(--brand); font-size: 12px; }
+    .ocr-progress-footer[hidden] { display: none; }
+    .ocr-progress-track { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: #eee8ec; }
+    .ocr-progress-track i { display: block; width: 35%; height: 100%; border-radius: inherit; background: var(--accent); animation: ocr-progress 1.15s ease-in-out infinite alternate; }
+    @keyframes ocr-progress { from { transform: translateX(-8%); } to { transform: translateX(205%); } }
+    .metric-footer { position: fixed; z-index: 20; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; padding: 7px 12px; background: #2c001e; box-shadow: 0 -2px 8px #0002; }
+    .metric-footer .stat { display: flex; align-items: center; gap: 7px; padding: 5px 11px; border: 1px solid #ffffff25; border-radius: 999px; background: #ffffff0d; color: #fff; }
+    .metric-footer .lbl { color: #e6dce3; font-size: 11px; }
+    .metric-footer .val { color: #ff9a72; font-size: 14px; font-weight: 750; }
+    body { padding-bottom: 96px; }
+    #ldAdminNav[hidden] { display: none; }
+    #ldSignOut { border: 1px solid #ffffff40; border-radius: 7px; padding: 6px 10px; background: transparent; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <script src="/legal-drafter/assets/js/pro.js?v=20261206"></script>
+  <script>document.documentElement.classList.add("auth-pending");window.LD_AUTH_READY=PRO.gate().then(function(user){if(user){document.documentElement.classList.remove("auth-pending");var admin=document.getElementById("ldAdminNav");if(admin&&user.role==="admin")admin.hidden=false}return user}).catch(function(error){console.error("Local sign-in failed",error);var gate=document.createElement("div");gate.id="gate";gate.textContent="Could not verify local sign-in: "+error.message;gate.style.cssText="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:#2c001e;color:white;font:16px system-ui";document.body.appendChild(gate);return null})</script>
+  <header>
+    <span class="logo">⚖️ LegalDrafterOCR</span>
+    <nav class="app-links" aria-label="Main navigation">
+      <a href="/">Dashboard</a>
+      <a href="/legal-drafter/index.html#all">Library</a>
+      <a class="active" href="/ocr/">OCR &amp; Tools</a>
+      <a id="ldAdminNav" href="/legal-drafter/index.html#admin" hidden>Admin</a>
+      <button id="ldSignOut" type="button" onclick="PRO.signOut()">Sign out</button>
+    </nav>
+    <span class="pill" id="wsPill">WS: connecting...</span>
+    <span class="pill" id="lanPill">LAN: --</span>
+    <span class="pill" id="ooPill">ONLYOFFICE: checking...</span>
+    <span class="sp"></span>
+    <span class="pill" id="aiPill">Ollama: checking...</span>
+  </header>
+
+  <div class="wrap">
+
+    <div class="tabs">
+      <button class="tab on" data-tab="upload">Upload & Auto-Fill</button>
+      <button class="tab" data-tab="legal">OCR Drafting Tools</button>
+      <button class="tab" data-tab="history">Document History & Batch</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- TAB 1: UPLOAD & AUTO-FILL -->
+    <div id="tab-upload" class="panel on">
+      <div class="grid2">
+        <div>
+          <div class="card">
+            <h3>Method 1: Upload PDF / Image</h3>
+            <div class="drop" id="dropZone">
+              <b>Drag & Drop PDF, JPG, JPEG, PNG, WEBP here</b><br />
+              <small style="color:var(--muted)">Or click to browse. Preprocessing + EasyOCR/Tesseract + Ollama start automatically.</small>
+            </div>
+            <input id="fileInput" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff" hidden />
+            <div class="row" style="margin-top:10px">
+              <button class="btn" onclick="document.getElementById('fileInput').click()">Upload File</button>
+              <span id="uploadStatus" style="font-size:13px;color:var(--muted)"></span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Preprocessed Image & OCR Output</h3>
+            <img id="docPreview" class="preview-img" style="display:none" alt="Preprocessed preview" />
+            <div id="ocrMeta" style="font-size:12px;color:var(--muted);margin:8px 0"></div>
+            <label>Raw OCR Text</label>
+            <textarea id="rawOcrText" rows="7" placeholder="Extracted OCR text appears here..."></textarea>
+            <div class="row" style="margin-top:8px"><button class="btn out" type="button" onclick="applyRawOcrToAutofill().catch(error=>toast(error.message))">Move identified text to autofill</button><span style="font-size:12px;color:var(--muted)">Review the filled fields before saving.</span></div>
+          </div>
+          <div class="card">
+            <h3>Method 2: Mobile scan over local Wi-Fi</h3>
+            <p style="font-size:13px;color:var(--muted)">Scan the QR code with a phone on this network. The received document fills the form beside this panel.</p>
+            <button class="btn" onclick="startMobileSession()">Scan From Phone</button>
+            <div id="qrBox" style="margin-top:12px;display:none"><div id="qrImg" style="background:#fff;padding:12px;display:inline-block;border-radius:10px;border:1px solid var(--border)"></div><p><b>Session:</b> <span id="qrSession"></span></p><p><b>Mobile URL:</b> <a id="qrUrl" href="#" target="_blank" rel="noreferrer"></a></p><p><span class="badge" id="mobileState">Waiting for phone...</span></p></div>
+          </div>
+          <div class="card">
+            <h3>Method 3: Connected scanner</h3>
+            <div class="fg" style="max-width:650px"><div><label>Available Scanners</label><select id="scannerSelect"><option value="">Detecting...</option></select></div><div><label>Resolution (DPI)</label><select id="scannerDpi"><option value="300">300 DPI (Recommended)</option><option value="200">200 DPI (Fast)</option><option value="600">600 DPI (High)</option></select></div></div>
+            <div class="row" style="margin-top:12px"><button class="btn" onclick="runHardwareScan()">Scan Document</button><button class="btn out" onclick="loadScanners()">Refresh Scanners</button><span id="scannerInfo" style="font-size:12px;color:var(--muted)"></span></div>
+          </div>
+          <div class="card"><h3>Recent scan activity</h3><div class="feed" id="eventFeed"></div></div>
+        </div>
+
+        <div class="card">
+          <h3>Dynamic Auto-Fill Form</h3>
+          <input type="hidden" id="f_id" />
+          <div class="fg">
+            <div><label>Document Type</label>
+              <select id="f_document_type">
+                <option value="aadhaar">Aadhaar Card</option>
+                <option value="pan">PAN Card</option>
+                <option value="driving_licence">Driving Licence</option>
+                <option value="voter_id">Voter ID</option>
+                <option value="passport">Passport</option>
+                <option value="ration_card">Ration Card</option>
+                <option value="generic_id">Generic Identity Card</option>
+                <option value="bail_order">Bail Rejection Order</option>
+                <option value="impugned_order">Impugned Order</option>
+                <option value="custom">Custom Document</option>
+              </select>
+            </div>
+            <div><label>Document Number</label><input id="f_document_number" /></div>
+            <div><label>Full Name</label><input id="f_name" /></div>
+            <div><label>Father Name</label><input id="f_father_name" /></div>
+            <div><label>Mother Name</label><input id="f_mother_name" /></div>
+            <div><label>Husband Name</label><input id="f_husband_name" /></div>
+            <div><label>Date of Birth</label><input id="f_dob" /></div>
+            <div><label>Age</label><input id="f_age" /></div>
+            <div><label>Gender</label><input id="f_gender" /></div>
+            <div><label>Mobile Number</label><input id="f_mobile_number" /></div>
+            <div><label>City / Village</label><input id="f_city" /></div>
+            <div><label>District</label><input id="f_district" /></div>
+            <div><label>State</label><input id="f_state" /></div>
+            <div><label>PIN Code</label><input id="f_pincode" /></div>
+            <div><label>Aadhaar Number</label><input id="f_aadhaar_number" /></div>
+            <div><label>PAN Number</label><input id="f_pan_number" /></div>
+            <div><label>DL Number</label><input id="f_dl_number" /></div>
+            <div><label>Voter Number</label><input id="f_voter_number" /></div>
+            <div><label>Passport Number</label><input id="f_passport_number" /></div>
+          </div>
+          <div style="margin-top:10px">
+            <label>Address</label>
+            <textarea id="f_address" rows="2"></textarea>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn ok" onclick="saveCurrentDoc()">Save / Update</button>
+            <button class="btn out" onclick="clearForm()">Clear</button>
+            <button class="btn out" onclick="copyFormJson()">Copy JSON</button>
+            <button class="btn sec" type="button" onclick="continueDrafting().catch(error=>toast(error.message))">Continue drafting</button>
+          </div>
+          <div class="card" style="margin-top:16px;background:#faf7f8">
+            <h3>Send to Legal Drafter Pro</h3>
+            <div class="fg"><div><label>Action</label><select id="ocrDraftMode"><option value="new">Create a new draft</option><option value="existing">Update an existing draft</option></select></div><div><label>Draft template</label><select id="ocrDraftType"></select></div><div><label>Use saved ID card (optional)</label><select id="ocrIdCardSelect"><option value="">Use current document if it is an ID</option></select></div><div id="ocrExistingWrap" style="display:none"><label>Existing case / draft</label><select id="ocrExistingDraft"><option value="">Loading your library...</option></select></div></div>
+            <p style="font-size:12px;color:var(--muted)">OCR fields and the source document reference will be linked to the selected local draft.</p>
+            <button class="btn" type="button" onclick="applyOcrToLegalDraft().catch(error=>{document.getElementById('ocrDraftStatus').textContent=error.message;toast(error.message)})">Open in Legal Drafter Pro</button><span id="ocrDraftStatus" style="margin-left:8px;font-size:12px;color:var(--muted)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: LEGAL DRAFTER PRO + ONLYOFFICE -->
+    <div id="tab-legal" class="panel">
+      <div class="grid2">
+        <div class="card">
+          <h3>1. Import ID Card & Order into High Court Draft</h3>
+          <div class="fg">
+            <div>
+              <label>Draft Type (Chhattisgarh HC)</label>
+              <select id="ld_kind">
+                <option value="BAIL">Regular Bail (M.Cr.C. u/s 483 BNSS)</option>
+                <option value="ABAIL">Anticipatory Bail (M.Cr.C.(A) u/s 482 BNSS)</option>
+                <option value="WPS">Writ Petition (Service) — Art. 226</option>
+                <option value="WPC">Writ Petition (Civil) — Art. 226</option>
+                <option value="CONT">Contempt Petition — Art. 215</option>
+                <option value="SA">Second Appeal — S.100 CPC</option>
+                <option value="CRR">Criminal Revision</option>
+                <option value="CRMP">Cr.M.P. u/s 528 BNSS</option>
+              </select>
+            </div>
+            <div>
+              <label>Link Scanned ID Card (Cause Title)</label>
+              <select id="ld_id_select"><option value="">-- Select Scanned ID Card --</option></select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn out" onclick="applySelectedIdToDraft()">🪪 Insert Cause Title from ID Card</button>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--border);margin:14px 0" />
+          <label>Upload Lower Court Bail Rejection Order / Impugned Order (PDF or Scan)</label>
+          <div class="row" style="margin-top:6px">
+            <input id="orderFileIn" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" style="max-width:300px" />
+            <button class="btn" onclick="uploadAndDraftOrder()">⚡ OCR Order & Auto-Draft</button>
+          </div>
+          <div style="margin-top:10px">
+            <label>Or Select Existing Scanned Order from History</label>
+            <div class="row">
+              <select id="ld_order_select" style="flex:1"><option value="">-- Select Scanned Order --</option></select>
+              <button class="btn sec" onclick="draftFromExistingOrder()">Draft from Selected</button>
+            </div>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--border);margin:14px 0" />
+          <h3>2. Cause Title & Court Particulars</h3>
+          <div class="fg">
+            <div><label>Party Short Title (Applicant / Petitioner)</label><input id="ld_pname" /></div>
+            <div><label>District (R.124)</label><input id="ld_district" /></div>
+            <div><label>Counsel Name</label><input id="ld_counsel" /></div>
+            <div><label>Draft Date / Place</label><input id="ld_date" placeholder="dd.mm.yyyy" /></div>
+            <div><label>Crime No. (Bail/Crim)</label><input id="ld_crimeNo" /></div>
+            <div><label>Police Station</label><input id="ld_ps" /></div>
+            <div><label>Offence Sections</label><input id="ld_offence" /></div>
+            <div><label>Lower Court B.A. No. & Order Date</label><input id="ld_baNo" /></div>
+          </div>
+          <div style="margin-top:8px"><label>Full Particulars (Name, S/o, Age, Residence)</label><textarea id="ld_ppart" rows="2"></textarea></div>
+          <div style="margin-top:8px"><label>Opposite Parties (Respondents / Non-Applicant, one per line)</label><textarea id="ld_resp" rows="3"></textarea></div>
+        </div>
+
+        <div class="card">
+          <h3>3. Draft Body (Fixed Paras 1-7 for Writs / Dynamic Facts, Grounds, Reliefs)</h3>
+          <div id="writFixedBox" style="display:none;background:#faf9fb;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px">
+            <small><b>Writ Standard Paras 1-7</b> (Paras 1 & 2 auto-reference Cause Title; Paras 4-7 use standard CHC format):</small>
+            <label style="margin-top:6px">Para 3: Order Challenged (Head 3)</label><textarea id="ld_orderTxt" rows="2"></textarea>
+            <label style="margin-top:6px">Subject Matter in Brief</label><textarea id="ld_brief" rows="2"></textarea>
+          </div>
+          <label>Synopsis</label><textarea id="ld_synopsis" rows="3"></textarea>
+          <label style="margin-top:8px">Dates & Events (DD.MM.YYYY | Event, one per line)</label><textarea id="ld_events" rows="4"></textarea>
+          <label style="margin-top:8px">Para 8 / Facts & Prosecution Story (one paragraph per line)</label><textarea id="ld_facts" rows="5"></textarea>
+          <label style="margin-top:8px">Para 9 / Grounds (one per line)</label><textarea id="ld_grounds" rows="5"></textarea>
+          <label style="margin-top:8px">Para 10 / Prayer & Reliefs (one per line)</label><textarea id="ld_reliefs" rows="3"></textarea>
+          <label style="margin-top:8px">Annexures (key | description, one per line)</label><textarea id="ld_annex" rows="2"></textarea>
+
+          <div class="row" style="margin-top:12px">
+            <button class="btn ok" onclick="saveLegalCase()">💾 Save Case</button>
+            <button class="btn out" onclick="checkLegalRules()">✔ Check CHC Rules</button>
+            <button class="btn sec" onclick="exportLegalDocx(false)">📄 Download .docx</button>
+            <button class="btn" onclick="exportLegalDocx(true)">📝 Open in ONLYOFFICE</button>
+          </div>
+          <div id="ruleCheckOut" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Saved Legal Cases</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Type</th><th>Party</th><th>District</th><th>Updated</th><th>Actions</th></tr></thead>
+          <tbody id="casesTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: HISTORY & BATCH -->
+    <div id="tab-history" class="panel">
+      <div class="grid2">
+        <div class="card">
+          <h3>Attach documents to an existing case (no OCR)</h3>
+          <label>Legal Drafter Pro case</label><select id="batchExistingDraft"><option value="">Loading your library...</option></select>
+          <label style="margin-top:10px">Select files to attach</label>
+          <div class="row"><input id="batchFilesIn" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff" style="flex:1" /><button class="btn" onclick="runBatchUpload()">Attach files</button></div>
+          <input id="folderFilesIn" type="file" webkitdirectory directory multiple hidden />
+          <div class="row" style="margin-top:8px"><button class="btn out" type="button" title="Browse for a folder on this device" aria-label="Browse folder" onclick="document.getElementById('folderFilesIn').click()">&#128269; Browse folder</button><span id="folderSelection" style="font-size:12px;color:var(--muted)">No folder selected</span><button class="btn" onclick="runBatchFolderFiles()">Attach selected folder</button></div>
+          <label style="margin-top:10px">Or enter a folder path on this computer</label>
+          <div class="row"><input id="batchFolderIn" placeholder="e.g. D:\Scans\Pending" style="flex:1" /><button class="btn out" type="button" title="Browse folder" aria-label="Browse folder" onclick="document.getElementById('folderFilesIn').click()">&#128269;</button><button class="btn sec" onclick="runBatchFolder()">Attach folder</button></div>
+          <div class="prog"><div id="batchProgBar"></div></div>
+          <div id="batchStatus" style="font-size:12px;color:var(--muted)"></div>
+        </div>
+        <div class="card">
+          <h3>Audit Log (Latest Actions)</h3>
+          <div style="max-height:220px;overflow-y:auto">
+            <table>
+              <thead><tr><th>Time</th><th>Action</th><th>Details</th></tr></thead>
+              <tbody id="auditTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Document History</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Type</th><th>Name</th><th>Doc Number</th><th>Engine / Conf</th><th>Source / Case</th><th>Actions</th></tr></thead>
+          <tbody id="historyTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 8: SETTINGS -->
+    <div id="tab-settings" class="panel">
+      <div class="grid2">
+        <div class="card">
+          <h3>OCR, AI & Watch Folder Settings</h3>
+          <div class="fg">
+            <div>
+              <label>OCR Engine</label>
+              <select id="s_ocr_engine">
+                <option value="auto">Auto (EasyOCR + Tesseract fallback)</option>
+                <option value="easyocr">EasyOCR only (English + Hindi)</option>
+                <option value="tesseract">Tesseract OCR</option>
+              </select>
+            </div>
+            <div>
+              <label>Ollama Local Model</label>
+              <select id="s_ollama_model"><option value="qwen3:4b">qwen3:4b</option></select>
+            </div>
+            <div>
+              <label>Use Ollama AI Extraction</label>
+              <select id="s_use_ollama"><option value="true">Enabled</option><option value="false">Disabled (Regex only)</option></select>
+            </div>
+            <div>
+              <label>Default Scanner</label>
+              <select id="s_selected_scanner"><option value="">Auto / Prompt</option></select>
+            </div>
+            <div>
+              <label>Watch Folder Path</label>
+              <input id="s_watch_folder" />
+            </div>
+            <div>
+              <label>Watch Folder Status</label>
+              <select id="s_watch_enabled"><option value="false">Stopped</option><option value="true">Active (Auto-OCR new files)</option></select>
+            </div>
+            <div>
+              <label>Default Counsel Name</label>
+              <input id="s_default_counsel" />
+            </div>
+            <div>
+              <label>SQLite Database Path</label>
+              <input id="s_db_path" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn ok" onclick="saveSettings()">Save Settings</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>ONLYOFFICE DesktopEditors Lawyer Plugin</h3>
+          <p style="font-size:13px;color:var(--muted)">
+            Install our custom <b>Legal Drafter CHC</b> sidebar plugin directly into ONLYOFFICE DesktopEditors
+            so you can insert Cause Titles from scanned ID cards, scan via phone QR, and draft Bail/Writ
+            applications inside ONLYOFFICE Word without leaving your editor.
+          </p>
+          <p id="ooDetails" style="font-size:13px"></p>
+          <button class="btn" onclick="installOnlyOfficePlugin()">🔌 Install / Update ONLYOFFICE Lawyer Plugin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="ocrProgressFooter" class="ocr-progress-footer" role="status" aria-live="polite" hidden><span id="ocrProgressText">OCR in progress...</span><span class="ocr-progress-track" aria-hidden="true"><i></i></span></div>
+  <div class="metric-footer" aria-label="Document status summary"><div class="stat"><span class="lbl">Today</span><span class="val" id="cToday">0</span></div><div class="stat"><span class="lbl">Documents</span><span class="val" id="cTotal">0</span></div><div class="stat"><span class="lbl">Failed OCR</span><span class="val" id="cFailed">0</span></div><div class="stat"><span class="lbl">Pending review</span><span class="val" id="cPending">0</span></div></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const DOC_FIELDS = [
+      "document_type","document_number","name","father_name","mother_name","husband_name",
+      "dob","age","gender","mobile_number","address","city","district","state","pincode",
+      "aadhaar_number","pan_number","dl_number","voter_number","passport_number"
+    ];
+    let currentCaseId = null;
+    let savedLegalCases = [];
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.style.display = "none", 3500);
+    }
+
+    function logEvent(msg) {
+      const feed = $("eventFeed");
+      const line = document.createElement("div");
+      line.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+      feed.prepend(line);
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("on"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("on"));
+        btn.classList.add("on");
+        $("tab-" + btn.dataset.tab).classList.add("on");
+        if (btn.dataset.tab === "history") { loadHistory(); loadAudit(); }
+        if (btn.dataset.tab === "legal") { loadLegalDropdowns(); loadCases(); toggleWritFields(); }
+      };
+    });
+
+    function toggleWritFields() {
+      const k = $("ld_kind").value;
+      $("writFixedBox").style.display = (k === "WPS" || k === "WPC") ? "block" : "none";
+    }
+    $("ld_kind").addEventListener("change", toggleWritFields);
+
+    // WebSocket Real-Time Connection
+    function connectWS() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(proto + "//" + location.host + "/ws");
+      ws.onopen = () => { $("wsPill").textContent = "WS: Connected"; logEvent("Connected to real-time server"); };
+      ws.onclose = () => { $("wsPill").textContent = "WS: Reconnecting"; setTimeout(connectWS, 2500); };
+      ws.onmessage = ev => {
+        const msg = JSON.parse(ev.data);
+        const d = msg.data || {};
+        logEvent(msg.event + ": " + JSON.stringify(d).slice(0, 140));
+        if (msg.event === "mobile_connected") {
+          $("mobileState").textContent = "Mobile Connected (" + (d.session_id || "") + ")";
+          $("mobileState").className = "badge warn";
+        } else if (msg.event === "document_received") {
+          $("mobileState").textContent = "Document Received — OCR Running...";
+          $("mobileState").className = "badge warn";
+          setOcrProgress("Running OCR on the document received from your phone...");
+          toast("Document received from phone!");
+        } else if (msg.event === "extraction_completed" && d.document) {
+          clearOcrProgress();
+          populateForm(d.document);
+          refreshDashboard();
+          if (d.session_id) {
+            $("mobileState").textContent = "Completed: " + (d.document.document_type || "document");
+            $("mobileState").className = "badge ok";
+          }
+          toast("OCR & Extraction Completed: " + (d.document.name || d.document.document_type));
+        } else if (msg.event === "batch_progress") {
+          const pct = Math.round((d.processed / Math.max(1, d.total)) * 100);
+          $("batchProgBar").style.width = pct + "%";
+          $("batchStatus").textContent = `Processed ${d.processed} / ${d.total}: ${d.filename}`;
+        }
+      };
+    }
+
+    async function refreshDashboard() {
+      const res = await fetch("/api/dashboard");
+      const data = await res.json();
+      $("cToday").textContent = data.cards.todays_scans;
+      $("cTotal").textContent = data.cards.total_documents;
+      $("cFailed").textContent = data.cards.failed_ocr;
+      $("cPending").textContent = data.cards.pending_review;
+      $("cCases").textContent = data.cards.total_cases;
+      const cap = data.capabilities;
+      $("lanPill").textContent = "LAN: " + cap.lan_ip + ":8000";
+      $("ooPill").textContent = cap.onlyoffice.installed ? "ONLYOFFICE: Ready" : "ONLYOFFICE: Not Found";
+      $("aiPill").textContent = "Ollama: " + (cap.ollama_models.length ? cap.ollama_models[0] : "Offline");
+    }
+
+    function populateForm(doc) {
+      $("f_id").value = doc.id || "";
+      DOC_FIELDS.forEach(k => { if ($("f_" + k)) $("f_" + k).value = doc[k] || ""; });
+      $("rawOcrText").value = doc.raw_ocr_text || "";
+      $("ocrMeta").textContent = `Engine: ${doc.ocr_engine || "-"} | Confidence: ${Math.round((doc.ocr_confidence || 0) * 100)}% | Status: ${doc.status}`;
+      if (doc.id) {
+        const img = $("docPreview");
+        img.src = "/api/documents/" + doc.id + "/preview?t=" + Date.now();
+        img.style.display = "block";
+      }
+    }
+
+    function clearForm() {
+      $("f_id").value = "";
+      DOC_FIELDS.forEach(k => { if ($("f_" + k)) $("f_" + k).value = ""; });
+      $("rawOcrText").value = "";
+      $("docPreview").style.display = "none";
+      $("ocrMeta").textContent = "";
+    }
+
+    function copyFormJson() {
+      const obj = {};
+      DOC_FIELDS.forEach(k => obj[k] = $("f_" + k).value);
+      navigator.clipboard.writeText(JSON.stringify(obj, null, 2));
+      toast("Extracted JSON copied to clipboard");
+    }
+
+    async function saveCurrentDoc() {
+      const id = $("f_id").value;
+      if (!id) { toast("Upload or select a document first"); return false; }
+      const payload = {};
+      DOC_FIELDS.forEach(k => payload[k] = $("f_" + k).value);
+      try {
+        const res = await fetch("/api/documents/" + id, {
+          method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not save OCR fields");
+        toast("Document updated & verified"); refreshDashboard(); return true;
+      } catch (error) { toast("Save failed: " + error.message); return false; }
+    }
+
+    function setOcrProgress(message) {
+      $("ocrProgressText").textContent = message;
+      $("ocrProgressFooter").hidden = false;
+    }
+    function clearOcrProgress() { $("ocrProgressFooter").hidden = true; }
+
+    async function applyRawOcrToAutofill() {
+      const rawText = $("rawOcrText").value.trim();
+      if (!rawText) throw new Error("There is no OCR text to extract");
+      setOcrProgress("Extracting identified fields from OCR text...");
+      try {
+        const response = await fetch("/api/extract/text", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({raw_text:rawText})});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Could not extract fields from OCR text");
+        const fields = result.fields || {};
+        let count = 0;
+        DOC_FIELDS.forEach(key => { if (fields[key]) { $("f_" + key).value = fields[key]; count++; } });
+        if (count) toast(count + " identified field(s) moved to the autofill form");
+        else toast("No structured fields were identified; fill the form manually");
+      } finally { clearOcrProgress(); }
+    }
+
+    async function continueDrafting() {
+      const docId = $("f_id").value;
+      if (docId && !await saveCurrentDoc()) return;
+      document.querySelector('[data-tab="legal"]').click();
+      await loadLegalDropdowns();
+      const idTypes = ["aadhaar","pan","driving_licence","voter_id","passport","ration_card","generic_id"];
+      const identityId = idTypes.includes($("f_document_type").value) ? docId : $("ocrIdCardSelect").value;
+      const draftKind = {bail:"BAIL",abail:"ABAIL",wps:"WPS",wpc:"WPC",pil:"WPS",second_appeal:"SA",criminal_revision:"CRR",crmp:"CRMP",contempt:"CONT"}[$("ocrDraftType").value];
+      if (draftKind) $("ld_kind").value = draftKind;
+      toggleWritFields();
+      const role = ["BAIL","ABAIL"].includes($("ld_kind").value) ? "APPLICANT" : "PETITIONER";
+      let causeTitleFilled = false;
+      if (identityId) {
+        $("ld_id_select").value = identityId;
+        await applySelectedIdToDraft();
+        causeTitleFilled = true;
+      } else if ($("f_name").value.trim()) {
+        const response = await fetch("/api/legal/cause-title/from-fields", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role,fields:{name:$("f_name").value,father_name:$("f_father_name").value,mother_name:$("f_mother_name").value,husband_name:$("f_husband_name").value,age:$("f_age").value,address:$("f_address").value,city:$("f_city").value,district:$("f_district").value,state:$("f_state").value,pincode:$("f_pincode").value}})});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Could not format the cause title");
+        $("ld_pname").value = result.cause_title.pname || $("f_name").value;
+        $("ld_ppart").value = result.cause_title.ppart || "";
+        $("ld_district").value = result.cause_title.district || $("f_district").value;
+        causeTitleFilled = true;
+      }
+      if (docId && ["bail_order","impugned_order"].includes($("f_document_type").value)) {
+        $("ld_order_select").value = docId;
+        if ($("f_document_type").value === "impugned_order") $("ld_orderTxt").value = $("rawOcrText").value;
+        else $("ld_facts").value = $("rawOcrText").value;
+      }
+      toast(causeTitleFilled ? "Cause title and scan details are ready in OCR Drafting Tools" : "Select an ID card or enter the applicant name to complete the cause title");
+    }
+
+    function sendToCauseTitle() {
+      const id = $("f_id").value;
+      const name = $("f_name").value;
+      if (!name && !id) return toast("Extract or fill an ID card first");
+      document.querySelector('[data-tab="legal"]').click();
+      if (id) {
+        setTimeout(() => { $("ld_id_select").value = id; applySelectedIdToDraft(); }, 200);
+      }
+    }
+
+    // Upload drag & drop
+    const dz = $("dropZone");
+    dz.onclick = () => $("fileInput").click();
+    dz.ondragover = e => { e.preventDefault(); dz.classList.add("drag"); };
+    dz.ondragleave = () => dz.classList.remove("drag");
+    dz.ondrop = e => { e.preventDefault(); dz.classList.remove("drag"); if (e.dataTransfer.files[0]) uploadSingle(e.dataTransfer.files[0]); };
+    $("fileInput").onchange = e => { if (e.target.files[0]) uploadSingle(e.target.files[0]); e.target.value = ""; };
+
+    async function uploadSingle(file) {
+      $("uploadStatus").textContent = "Running OpenCV + OCR on " + file.name + "...";
+      setOcrProgress("Scanning " + file.name + " and extracting fields...");
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "OCR upload failed");
+        populateForm(data.document);
+        $("uploadStatus").textContent = "Done (" + data.document.document_type + ")";
+        refreshDashboard();
+      } catch (error) {
+        $("uploadStatus").textContent = "Error: " + error.message;
+        toast("OCR failed: " + error.message);
+      } finally { clearOcrProgress(); }
+    }
+
+    // Mobile QR
+    async function startMobileSession() {
+      const res = await fetch("/api/mobile/session", { method: "POST" });
+      const data = await res.json();
+      $("qrBox").style.display = "block";
+      $("qrSession").textContent = data.session_id;
+      $("qrUrl").textContent = data.url;
+      $("qrUrl").href = data.url;
+      $("qrImg").innerHTML = `<img src="${data.qr_png}" width="210" height="210" alt="Scan QR" />`;
+      $("mobileState").textContent = "Waiting for phone on LAN...";
+      $("mobileState").className = "badge";
+    }
+
+    // Scanners
+    async function loadScanners() {
+      const res = await fetch("/api/scanners");
+      const data = await res.json();
+      const sel = $("scannerSelect");
+      const sSel = $("s_selected_scanner");
+      sel.innerHTML = data.scanners.length
+        ? data.scanners.map(s => `<option value="${s.name}">${s.name} (${s.driver})</option>`).join("")
+        : '<option value="">Default Windows WIA Scanner</option>';
+      sSel.innerHTML = '<option value="">Auto / Prompt</option>' + sel.innerHTML;
+      $("scannerInfo").textContent = data.naps2_installed ? "NAPS2 detected: " + data.naps2_path : "Using Windows WIA fallback (install NAPS2 for TWAIN/auto-feeder)";
+    }
+
+    async function runHardwareScan() {
+      setOcrProgress("Scanning and extracting fields from the connected scanner...");
+      toast("Launching scanner...");
+      try {
+        const res = await fetch("/api/scanner/scan", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ scanner_name: $("scannerSelect").value, dpi: +$("scannerDpi").value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Scanner failed");
+        populateForm(data.document);
+        document.querySelector('[data-tab="upload"]').click();
+        toast("Scan complete!");
+      } catch (error) { toast("Scanner error: " + error.message); }
+      finally { clearOcrProgress(); }
+    }
+
+    // Legal Drafter
+    async function loadLegalDropdowns() {
+      const res = await fetch("/api/documents?limit=200");
+      const data = await res.json();
+      const docs = data.documents || [];
+      $("ld_id_select").innerHTML = '<option value="">-- Select Scanned ID Card --</option>' +
+        docs.filter(d => d.name).map(d => `<option value="${d.id}">#${d.id} ${d.name} (${d.document_type})</option>`).join("");
+      $("ld_order_select").innerHTML = '<option value="">-- Select Scanned Order --</option>' +
+        docs.map(d => `<option value="${d.id}">#${d.id} [${d.document_type}] ${(d.raw_ocr_text||"").slice(0,45)}...</option>`).join("");
+    }
+
+    async function applySelectedIdToDraft() {
+      const id = $("ld_id_select").value;
+      if (!id) return toast("Select a scanned ID card first");
+      const kind = $("ld_kind").value;
+      const role = (kind === "BAIL" || kind === "ABAIL" || kind === "CONT" || kind === "CRR") ? "APPLICANT" : "PETITIONER";
+      const res = await fetch("/api/legal/cause-title", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ document_id: +id, role })
+      });
+      const data = await res.json();
+      const ct = data.cause_title;
+      $("ld_pname").value = ct.pname;
+      $("ld_ppart").value = ct.ppart;
+      if (ct.district) $("ld_district").value = ct.district;
+      toast("Cause Title inserted from ID card!");
+    }
+
+    function applyDraftToUI(d) {
+      ["pname","ppart","resp","district","crimeNo","ps","offence","baNo","orderTxt","brief","synopsis","events","facts","grounds","reliefs","annex","counsel","date"]
+        .forEach(k => { if ($("ld_" + k) && d[k] !== undefined) $("ld_" + k).value = d[k]; });
+      toggleWritFields();
+    }
+
+    async function uploadAndDraftOrder() {
+      const f = $("orderFileIn").files[0];
+      if (!f) return toast("Choose a lower court order / impugned order PDF or image");
+      setOcrProgress("Reading the court order and preparing a draft...");
+      toast("Running OCR + Legal Drafting...");
+      try {
+        const fd = new FormData();
+        fd.append("file", f);
+        fd.append("kind", $("ld_kind").value);
+        if ($("ld_id_select").value) fd.append("id_card_document_id", $("ld_id_select").value);
+        fd.append("counsel", $("ld_counsel").value);
+        const res = await fetch("/api/legal/upload-and-draft", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Draft generation failed");
+        applyDraftToUI(data.draft);
+        refreshDashboard();
+        toast("High Court draft generated" + (data.draft.ai_enhanced ? " (Ollama AI enhanced)" : ""));
+      } catch (error) { toast("Draft failed: " + error.message); }
+      finally { clearOcrProgress(); }
+    }
+
+    async function draftFromExistingOrder() {
+      const docId = $("ld_order_select").value;
+      if (!docId) return toast("Select a scanned order first");
+      toast("Generating High Court draft...");
+      const res = await fetch("/api/legal/draft-from-order", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          document_id: +docId,
+          kind: $("ld_kind").value,
+          id_card_document_id: $("ld_id_select").value ? +$("ld_id_select").value : null,
+          counsel: $("ld_counsel").value
+        })
+      });
+      const data = await res.json();
+      applyDraftToUI(data.draft);
+      toast("High Court draft generated!");
+    }
+
+    function collectCasePayload() {
+      return {
+        id: currentCaseId,
+        kind: $("ld_kind").value,
+        pname: $("ld_pname").value,
+        ppart: $("ld_ppart").value,
+        resp: $("ld_resp").value,
+        district: $("ld_district").value,
+        counsel: $("ld_counsel").value,
+        place: "BILASPUR",
+        draft_date: $("ld_date").value,
+        year: "2026",
+        fields: {
+          crimeNo: $("ld_crimeNo").value, ps: $("ld_ps").value, offence: $("ld_offence").value,
+          baNo: $("ld_baNo").value, orderTxt: $("ld_orderTxt").value, brief: $("ld_brief").value,
+          synopsis: $("ld_synopsis").value, events: $("ld_events").value, facts: $("ld_facts").value,
+          grounds: $("ld_grounds").value, reliefs: $("ld_reliefs").value, annex: $("ld_annex").value
+        }
+      };
+    }
+
+    async function saveLegalCase() {
+      const payload = collectCasePayload();
+      const res = await fetch("/api/legal/cases", {
+        method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      currentCaseId = data.case.id;
+      loadCases(); refreshDashboard();
+      toast("Case saved (#" + currentCaseId + ")");
+    }
+
+    async function checkLegalRules() {
+      const res = await fetch("/api/legal/check-rules", {
+        method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(collectCasePayload())
+      });
+      const data = await res.json();
+      $("ruleCheckOut").innerHTML = "<table><thead><tr><th>Rule</th><th>Check</th><th>Status</th></tr></thead><tbody>" +
+        data.checks.map(c => `<tr><td><b>${c.ref}</b></td><td>${c.rule}<br><small>${c.msg}</small></td><td><span class="badge ${c.status==='ok'?'ok':c.status==='warn'?'warn':'err'}">${c.status}</span></td></tr>`).join("") +
+        "</tbody></table>";
+    }
+
+    async function exportLegalDocx(openInOO) {
+      const res = await fetch("/api/legal/export-docx", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ case_data: collectCasePayload(), open_in_onlyoffice: openInOO })
+      });
+      const data = await res.json();
+      if (!res.ok) return toast("DOCX error: " + data.detail);
+      if (openInOO) {
+        toast("Opened in ONLYOFFICE DesktopEditors: " + data.filename);
+      } else {
+        window.open(data.download_url, "_blank");
+      }
+    }
+
+    async function loadCases() {
+      const res = await fetch("/api/legal/cases");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Could not load saved legal cases");
+      savedLegalCases = data.cases || [];
+      $("casesTable").innerHTML = savedLegalCases.map(c =>
+        `<tr><td>${c.id}</td><td><span class="badge">${c.kind}</span></td><td>${c.pname||""}</td><td>${c.district||""}</td><td>${(c.updated_at||"").slice(0,16)}</td>` +
+        `<td><button class="btn out" onclick='loadCaseIntoEditor(${JSON.stringify(c)})'>Open</button> <button class="btn" type="button" data-continue-case="${c.id}">Continue in Legal Drafter</button></td></tr>`
+      ).join("") || '<tr><td colspan="6">No saved cases yet.</td></tr>';
+      $("casesTable").querySelectorAll("[data-continue-case]").forEach(button => {
+        button.onclick = () => continueLegalCaseInPro(Number(button.dataset.continueCase));
+      });
+    }
+
+    function continueLegalCaseInPro(caseId) {
+      const legalCase = savedLegalCases.find(item => item.id === caseId);
+      if (!legalCase) return toast("The saved case is no longer available. Refresh the case list and try again.");
+      const kindMap = {BAIL:"bail", ABAIL:"abail", WPS:"wps", WPC:"wpc", CONT:"contempt", SA:"second_appeal", CRR:"criminal_revision", CRMP:"crmp"};
+      const kind = kindMap[String(legalCase.kind || "").toUpperCase()];
+      if (!kind) return toast("This saved case type is not supported by Legal Drafter Pro yet.");
+      const sourceFields = legalCase.fields || {};
+      const asText = value => value == null ? "" : String(value);
+      const fields = {
+        pname: asText(legalCase.pname),
+        district: asText(legalCase.district),
+        counsel: asText(legalCase.counsel),
+        place: asText(legalCase.place || "BILASPUR"),
+        date: asText(legalCase.draft_date),
+        case_no: [legalCase.case_no, legalCase.year].filter(Boolean).join(" / "),
+        resp: asText(legalCase.resp),
+        crime_no: asText(sourceFields.crimeNo || sourceFields.crime_no),
+        fir_no: asText(sourceFields.firNo || sourceFields.fir_no),
+        ps: asText(sourceFields.ps),
+        sections: asText(sourceFields.offence || sourceFields.sections),
+        arrest_date: asText(sourceFields.arrestDate || sourceFields.arrest_date),
+        sess_ba_no: asText(sourceFields.baNo || sourceFields.sess_ba_no),
+        order_txt: asText(sourceFields.orderTxt || sourceFields.order_txt),
+        story: asText(sourceFields.story || sourceFields.prosecutionStory),
+        facts_txt: asText(sourceFields.facts || sourceFields.facts_txt || sourceFields.brief),
+        grounds_txt: asText(sourceFields.grounds || sourceFields.grounds_txt),
+        relief_txt: asText(sourceFields.reliefs || sourceFields.relief_txt),
+        synopsis: asText(sourceFields.synopsis),
+        events: asText(sourceFields.events),
+        interim_facts: asText(sourceFields.interim_facts),
+        interim_prayer: asText(sourceFields.interim_prayer)
+      };
+      const particulars = asText(legalCase.ppart);
+      const relation = particulars.match(/,\s*(S\/o|W\/o|D\/o)\s+([^,]+)/i);
+      const age = particulars.match(/aged about\s+(.*?)\s+years/i);
+      const residence = particulars.match(/R\/o\.?\s*(.*?)(?:,?\s*Dist\.|,?\s*State\s*\(|$)/i);
+      if (relation) { fields.prelation = relation[1]; fields.pfather = relation[2].trim(); }
+      if (age) fields.page = age[1].trim();
+      if (residence) fields.paddr = residence[1].trim();
+      const typeIndexes = {bail:0,abail:1,wps:2,wpc:3,pil:4,general:5,second_appeal:6,condonation:7,interim:8,mcc:9,bail_objection:10,covering_memo:11,criminal_revision:12,crmp:13,contempt:14,caveat:15,affidavit:16,vakalatnama:17};
+      const document = legalCase.source_document_id ? {id:Number(legalCase.source_document_id),name:legalCase.title||legalCase.pname,type:"legal_case"} : null;
+      sessionStorage.setItem("ldocr.integration.pending", JSON.stringify({kind,fields,document}));
+      sessionStorage.setItem("ldname", "Continued - " + asText(legalCase.title || legalCase.pname || "Legal case " + legalCase.id).slice(0,100));
+      location.href = "/legal-drafter/index.html#n-" + typeIndexes[kind];
+    }
+
+    function loadCaseIntoEditor(c) {
+      currentCaseId = c.id;
+      $("ld_kind").value = c.kind;
+      $("ld_pname").value = c.pname || "";
+      $("ld_ppart").value = c.ppart || "";
+      $("ld_resp").value = c.resp || "";
+      $("ld_district").value = c.district || "";
+      $("ld_counsel").value = c.counsel || "";
+      $("ld_date").value = c.draft_date || "";
+      applyDraftToUI(c.fields || {});
+      toast("Loaded case #" + c.id);
+    }
+
+    const PRO_DRAFT_TYPES = [
+      ["bail","Bail application"],["abail","Anticipatory bail"],["wps","Writ petition (Service)"],["wpc","Writ petition (Civil)"],["pil","Public interest litigation"],["general","Blank / other"],["second_appeal","Second appeal"],["condonation","Condonation of delay"],["interim","Interim application"],["mcc","M.C.C. restoration"],["bail_objection","Bail objection"],["covering_memo","Covering memo"],["criminal_revision","Criminal revision"],["crmp","Criminal miscellaneous petition"],["contempt","Contempt petition"],["caveat","Caveat application"],["affidavit","Affidavit"],["vakalatnama","Vakalatnama"]
+    ];
+    function openDraftStore() { return new Promise((resolve,reject)=>{const r=indexedDB.open("legal-drafter",1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error("The local draft library is busy; close another Legal Drafter tab and retry."));}); }
+    async function loadProDraftChoices() {
+      const type=$("ocrDraftType"),existing=$("ocrExistingDraft"),batch=$("batchExistingDraft"),idCard=$("ocrIdCardSelect");
+      type.innerHTML=PRO_DRAFT_TYPES.map(([id,label])=>`<option value="${id}">${label}</option>`).join("");
+      try {const db=await openDraftStore();if(!db.objectStoreNames.contains("drafts")){existing.innerHTML='<option value="">No saved drafts yet</option>';batch.innerHTML=existing.innerHTML;return}const drafts=await new Promise((resolve,reject)=>{const r=db.transaction("drafts","readonly").objectStore("drafts").getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)});const options=drafts.sort((a,b)=>(b.updated||0)-(a.updated||0)).map(d=>{const clean=value=>String(value||"").replace(/[&<>"']/g," ");return `<option value="${clean(d.type)}|${clean(d.id)}">${clean(d.name||"Untitled")} - ${clean(d.type)}</option>`}).join("")||'<option value="">No saved drafts yet</option>';existing.innerHTML=options;batch.innerHTML=options;db.close();const response=await fetch("/api/documents?limit=200"),docs=await response.json();if(!response.ok)throw new Error(docs.detail||"Could not load OCR documents");idCard.innerHTML='<option value="">Use current document if it is an ID</option>'+(docs.documents||[]).filter(item=>item.name&&["aadhaar","pan","driving_licence","voter_id","passport","ration_card","generic_id"].includes(item.document_type)).map(item=>`<option value="${item.id}">#${item.id} - ${String(item.name).replace(/[&<>"']/g," ")}</option>`).join("");}catch(error){existing.innerHTML='<option value="">Could not load local drafts</option>';console.error("Could not load Legal Drafter or OCR records",error)}
+    }
+    $("ocrDraftMode").onchange=()=>{$("ocrExistingWrap").style.display=$("ocrDraftMode").value==="existing"?"block":"none"};
+    function ocrDraftFields(draft) {
+      const rel=draft.husband_name?"W/o":(draft.mother_name&&!draft.father_name?"D/o":"S/o");
+      const fields={pname:draft.name||"",prelation:rel,pfather:draft.father_name||draft.husband_name||draft.mother_name||"",page:draft.age||"",paddr:draft.address||"",district:draft.district||"",pin:draft.pincode||"",place:"BILASPUR"};
+      if(draft.document_type==="bail_order"||draft.document_type==="impugned_order"){
+        const raw=$("rawOcrText").value.trim();
+        if(draft.document_type==="bail_order"){fields.story=raw;fields.facts_txt=raw;fields.sections="";}
+        else{fields.order_txt=raw;fields.facts_txt=raw;}
+      }
+      return fields;
+    }
+    async function applyOcrToLegalDraft() {
+      const status=$("ocrDraftStatus"),draftType=$("ocrDraftType").value,mode=$("ocrDraftMode").value,docId=$("f_id").value;
+      if(!draftType)return toast("Choose a draft template first");
+      if(!$("f_name").value.trim()&&!$("rawOcrText").value.trim())return toast("Upload or select an OCR document first");
+      let id="",type=draftType;
+      if(mode==="existing"){const selected=$("ocrExistingDraft").value;if(!selected)return toast("Choose a saved draft first");[type,id]=selected.split("|");}
+      let fields=ocrDraftFields({name:$("f_name").value,father_name:$("f_father_name").value,mother_name:$("f_mother_name").value,husband_name:$("f_husband_name").value,age:$("f_age").value,address:$("f_address").value,city:$("f_city").value,district:$("f_district").value,state:$("f_state").value,pincode:$("f_pincode").value,document_type:$("f_document_type").value});
+      const isOrder=["bail_order","impugned_order"].includes($("f_document_type").value),isId=["aadhaar","pan","driving_licence","voter_id","passport","ration_card","generic_id"].includes($("f_document_type").value),identityId=$("ocrIdCardSelect").value||(docId&&isId?docId:"");
+      if(identityId){const causeResponse=await fetch("/api/legal/cause-title",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({document_id:Number(identityId),role:["bail","abail"].includes(type)?"APPLICANT":"PETITIONER"})}),causeData=await causeResponse.json();if(!causeResponse.ok)throw new Error(causeData.detail||"Could not format the ID cause title");const particulars=causeData.cause_title.ppart||"",relation=particulars.match(/, (S\/o|W\/o|D\/o) (.*?), aged about (.*?) years, R\/o\./i),residence=particulars.match(/R\/o\. \(Residence of ([\s\S]*?)\)(?: Dist\. |, State \()/i);fields.pname=causeData.cause_title.pname||fields.pname;fields.district=causeData.cause_title.district||fields.district;if(relation){fields.prelation=relation[1];fields.pfather=relation[2];fields.page=relation[3]}if(residence)fields.paddr=residence[1]}
+      if(["bail","abail","wps","wpc"].includes(type)&&$("rawOcrText").value.trim()&&isOrder){
+        const kind={bail:"BAIL",abail:"ABAIL",wps:"WPS",wpc:"WPC"}[type];
+        const response=await fetch("/api/legal/draft-from-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({raw_text:$("rawOcrText").value,kind,document_id:docId?Number(docId):null,id_card_document_id:identityId?Number(identityId):null,use_ollama:true})});
+        const result=await response.json();if(!response.ok)throw new Error(result.detail||"Could not draft from the order");
+        const d=result.draft||{};fields=Object.assign(fields,{pname:d.pname||fields.pname,crime_no:d.crimeNo||"",fir_no:d.firNo||"",ps:d.ps||"",sections:d.offence||"",sess_ba_no:d.baNo||"",order_txt:d.orderTxt||$("rawOcrText").value,story:d.brief||d.prosecutionStory||"",synopsis:d.synopsis||"",events:d.events||"",facts_txt:d.facts||$("rawOcrText").value,grounds_txt:d.grounds||"",relief_txt:d.reliefs||""});
+      }
+      const typeIndex=PRO_DRAFT_TYPES.findIndex(item=>item[0]===type);if(typeIndex<0)throw new Error("This draft type is not supported by Legal Drafter Pro.");
+      const source={id:docId?Number(docId):null,name:$("f_name").value||$("f_document_type").value,type:$("f_document_type").value};
+      if(docId){const link=await fetch("/api/documents/"+docId+"/link-draft",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({draft_id:id||"new",draft_type:type,draft_name:$("f_name").value||"OCR-linked draft"})});const linked=await link.json();if(!link.ok)throw new Error(linked.detail||"Could not link the OCR record to the draft");}
+      sessionStorage.setItem("ldocr.integration.pending",JSON.stringify({kind:type,fields,document:source}));
+      if(mode==="new"){sessionStorage.setItem("ldname",$("f_name").value.trim()?`Draft - ${$("f_name").value.trim()}`:"");location.href="/legal-drafter/index.html#n-"+typeIndex;}
+      else location.href="/legal-drafter/index.html#e-"+typeIndex+"-"+encodeURIComponent(id);
+      status.textContent="Opening the selected Pro draft...";
+    }
+    $("folderFilesIn").onchange=event=>{const files=event.target.files;$("folderSelection").textContent=files.length?`${files.length} supported file(s) selected`:"No folder selected"};
+    // Batch, History & Audit
+    function batchDraftLink() {
+      const selected=$("batchExistingDraft").value;
+      if(!selected)throw new Error("Choose an existing Legal Drafter Pro case first.");
+      const [draft_type,draft_id]=selected.split("|");
+      const option=$("batchExistingDraft").selectedOptions[0];
+      return {draft_id,draft_type,draft_name:option?option.textContent.split(" - ")[0]:""};
+    }
+    async function runBatchUpload() {
+      const files=$("batchFilesIn").files;if(!files.length)return toast("Choose files to attach first");
+      try{const fd=new FormData(),link=batchDraftLink();[...files].forEach(file=>fd.append("files",file));Object.entries(link).forEach(([key,value])=>fd.append(key,value));$("batchStatus").textContent=`Attaching ${files.length} file(s) without OCR...`;const res=await fetch("/api/batch/attach",{method:"POST",body:fd}),data=await res.json();if(!res.ok)throw new Error(data.detail||"Batch attachment failed");$("batchStatus").textContent=`Attached ${data.attached} document(s) to the selected case. OCR runs only when Start drafting is selected.`;$("batchFilesIn").value="";await loadHistory();refreshDashboard()}catch(error){$("batchStatus").textContent=error.message;toast(error.message)}
+    }
+    async function runBatchFolderFiles() {
+      const files=$("folderFilesIn").files;if(!files.length)return toast("Browse and choose a folder first");
+      try{const fd=new FormData(),link=batchDraftLink();[...files].filter(file=>/\.(pdf|jpe?g|png|webp|bmp|tiff?)$/i.test(file.name)).forEach(file=>fd.append("files",file));if(!fd.has("files"))return toast("The selected folder has no supported documents");Object.entries(link).forEach(([key,value])=>fd.append(key,value));$("batchStatus").textContent=`Attaching files from the selected folder without OCR...`;const res=await fetch("/api/batch/attach",{method:"POST",body:fd}),data=await res.json();if(!res.ok)throw new Error(data.detail||"Folder attachment failed");$("batchStatus").textContent=`Attached ${data.attached} document(s) to the selected case without OCR.`;$("folderFilesIn").value="";$("folderSelection").textContent="No folder selected";await loadHistory();refreshDashboard()}catch(error){$("batchStatus").textContent=error.message;toast(error.message)}
+    }
+    async function runBatchFolder() {
+      const fp=$("batchFolderIn").value.trim();if(!fp)return toast("Enter a folder path on the computer running this app");
+      try{const link=batchDraftLink(),res=await fetch("/api/batch/attach-folder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({folder_path:fp,...link})}),data=await res.json();if(!res.ok)throw new Error(data.detail||"Folder attachment failed");$("batchStatus").textContent=`Attached ${data.attached} document(s) without OCR.`;await loadHistory();refreshDashboard()}catch(error){$("batchStatus").textContent=error.message;toast(error.message)}
+    }
+
+    async function loadHistory() {
+      const res = await fetch("/api/documents?limit=150");
+      const data = await res.json();
+      $("historyTable").innerHTML = (data.documents || []).map(d =>
+        `<tr><td>${d.id}</td><td><span class="badge">${d.document_type}</span></td><td>${d.name||"-"}</td><td>${d.document_number||"-"}</td>` +
+        `<td>${d.ocr_engine} (${Math.round((d.ocr_confidence||0)*100)}%)</td><td>${d.extracted_json&&d.extracted_json.linked_draft?`${d.source_method} / ${d.extracted_json.linked_draft.draft_name||d.extracted_json.linked_draft.draft_type}`:d.source_method}</td>` +
+        `<td><button class="btn out" onclick="openDoc(${d.id})">Edit</button> <button class="btn" onclick="startDraftingFromHistory(${d.id})">Start drafting</button> <button class="btn err" onclick="delDoc(${d.id})">Del</button></td></tr>`
+      ).join("") || '<tr><td colspan="7">No documents yet.</td></tr>';
+    }
+
+    async function startDraftingFromHistory(id) {
+      setOcrProgress("Preparing the selected document for drafting...");
+      try {
+        const response=await fetch("/api/documents/"+id+"/process",{method:"POST"});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.detail||"Could not prepare this document");
+        const doc=data.document,link=doc.extracted_json&&doc.extracted_json.linked_draft;
+        populateForm(doc);document.querySelector('[data-tab="upload"]').click();await loadProDraftChoices();
+        const type=link&&link.draft_type||({bail_order:"bail",impugned_order:"wps"}[doc.document_type]||"wps");$("ocrDraftType").value=type;
+        if(link&&link.draft_id&&link.draft_id!=="new"){$("ocrDraftMode").value="existing";$("ocrExistingWrap").style.display="block";$("ocrExistingDraft").value=link.draft_type+"|"+link.draft_id}else{$("ocrDraftMode").value="new";$("ocrExistingWrap").style.display="none"}
+        await applyOcrToLegalDraft();
+      } catch(error) { toast(error.message); }
+      finally { clearOcrProgress(); }
+    }
+
+    async function openDoc(id) {
+      const res = await fetch("/api/documents/" + id);
+      const data = await res.json();
+      populateForm(data.document);
+      document.querySelector('[data-tab="upload"]').click();
+    }
+
+    async function delDoc(id) {
+      await fetch("/api/documents/" + id, { method: "DELETE" });
+      loadHistory(); refreshDashboard();
+    }
+
+    async function loadAudit() {
+      const res = await fetch("/api/audit?limit=50");
+      const data = await res.json();
+      $("auditTable").innerHTML = (data.logs || []).map(l =>
+        `<tr><td>${(l.created_at||"").slice(11,19)}</td><td><b>${l.action}</b></td><td>${l.details||""}</td></tr>`
+      ).join("");
+    }
+
+    // Search & Export
+    async function runSearch() {
+      const q = encodeURIComponent($("searchQ").value);
+      const t = encodeURIComponent($("searchType").value);
+      const res = await fetch(`/api/search?q=${q}&document_type=${t}`);
+      const data = await res.json();
+      $("searchTable").innerHTML = (data.documents || []).map(d =>
+        `<tr><td>${d.id}</td><td>${d.document_type}</td><td>${d.name||""}</td><td>${d.father_name||""}</td><td>${d.document_number||""}</td>` +
+        `<td>${d.district||""} ${d.pincode||""}</td><td><button class="btn out" onclick="openDoc(${d.id})">Open</button></td></tr>`
+      ).join("") || '<tr><td colspan="7">No matching documents.</td></tr>';
+    }
+
+    function exportDocs(fmt) {
+      const q = encodeURIComponent($("searchQ").value);
+      window.open(`/api/export?fmt=${fmt}&q=${q}`, "_blank");
+    }
+
+    // Settings & ONLYOFFICE
+    async function loadSettings() {
+      const res = await fetch("/api/settings");
+      const data = await res.json();
+      const s = data.settings;
+      if (data.ollama_models.length) {
+        $("s_ollama_model").innerHTML = data.ollama_models.map(m => `<option value="${m}">${m}</option>`).join("");
+      }
+      ["ocr_engine","ollama_model","use_ollama","selected_scanner","watch_folder","watch_enabled","default_counsel","db_path"]
+        .forEach(k => { if ($("s_" + k) && s[k] !== undefined) $("s_" + k).value = s[k]; });
+      const oo = data.onlyoffice;
+      $("ooDetails").textContent = `DesktopEditors: ${oo.installed ? oo.executable : "Not detected"} | Lawyer Plugin Installed: ${oo.plugin_installed ? "YES" : "NO"}`;
+    }
+
+    async function saveSettings() {
+      const payload = {
+        ocr_engine: $("s_ocr_engine").value,
+        ollama_model: $("s_ollama_model").value,
+        use_ollama: $("s_use_ollama").value === "true",
+        selected_scanner: $("s_selected_scanner").value,
+        watch_folder: $("s_watch_folder").value,
+        watch_enabled: $("s_watch_enabled").value === "true",
+        default_counsel: $("s_default_counsel").value,
+        db_path: $("s_db_path").value
+      };
+      const res = await fetch("/api/settings", {
+        method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
+      });
+      if (res.ok) { toast("Settings saved"); loadSettings(); refreshDashboard(); }
+    }
+
+    async function installOnlyOfficePlugin() {
+      const res = await fetch("/api/onlyoffice/install-plugin", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) return toast("Install failed: " + data.detail);
+      toast("ONLYOFFICE plugin installed! Restart ONLYOFFICE to use Legal Drafter CHC.");
+      loadSettings();
+    }
+
+    window.LD_AUTH_READY.then(user=>{
+      if(!user)return;
+      loadProDraftChoices();
+      connectWS();
+      refreshDashboard();
+      loadScanners().then(loadSettings).catch(error=>toast("Could not load scanner settings: "+error.message));
+    });
+  </script>
+</body>
+</html>

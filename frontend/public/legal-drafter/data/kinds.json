@@ -1,0 +1,82 @@
+{
+ "WPS": {
+  "n": "WRIT PETITION (S)",
+  "pl": "PETITIONER",
+  "rl": "RESPONDENTS",
+  "st": "writ",
+  "t": "WRIT PETITION UNDER ARTICLE 226/227 OF THE CONSTITUTION OF INDIA",
+  "d": "Writ petition (service)",
+  "mp": "P/",
+  "who": "petitioner"
+ },
+ "WPC": {
+  "n": "WRIT PETITION (C)",
+  "pl": "PETITIONER",
+  "rl": "RESPONDENTS",
+  "st": "writ",
+  "t": "WRIT PETITION UNDER ARTICLE 226/227 OF THE CONSTITUTION OF INDIA",
+  "d": "Writ petition (civil)",
+  "mp": "P/",
+  "who": "petitioner"
+ },
+ "BAIL": {
+  "n": "M.CR.C. NO.",
+  "pl": "APPLICANT",
+  "rl": "NON-APPLICANT",
+  "t": "APPLICATION UNDER SECTION 483 OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023 FOR GRANT OF REGULAR BAIL",
+  "d": "Regular bail application",
+  "mp": "A/",
+  "who": "applicant",
+  "crim": 1,
+  "aff": "bail"
+ },
+ "ABAIL": {
+  "n": "M.CR.C. (A) NO.",
+  "pl": "APPLICANT",
+  "rl": "NON-APPLICANT",
+  "t": "APPLICATION UNDER SECTION 482 OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023 FOR GRANT OF ANTICIPATORY BAIL",
+  "d": "Anticipatory bail application",
+  "mp": "A/",
+  "who": "applicant",
+  "crim": 1,
+  "aff": "bail"
+ },
+ "CRR": {
+  "n": "CRIMINAL REVISION NO.",
+  "pl": "APPLICANT",
+  "rl": "NON-APPLICANT",
+  "t": "CRIMINAL REVISION UNDER SECTIONS 438/442 OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023",
+  "d": "Criminal revision",
+  "mp": "A/",
+  "who": "applicant",
+  "crim": 1
+ },
+ "CRMP": {
+  "n": "CRIMINAL MISC. PETITION NO.",
+  "pl": "PETITIONER",
+  "rl": "RESPONDENTS",
+  "t": "PETITION UNDER SECTION 528 OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023",
+  "d": "Criminal misc. petition",
+  "mp": "A/",
+  "who": "petitioner",
+  "crim": 1
+ },
+ "SA": {
+  "n": "SECOND APPEAL NO.",
+  "pl": "APPELLANT",
+  "rl": "RESPONDENTS",
+  "t": "SECOND APPEAL UNDER SECTION 100 OF THE CODE OF CIVIL PROCEDURE, 1908",
+  "d": "Second appeal",
+  "mp": "A/",
+  "who": "appellant"
+ },
+ "CONT": {
+  "n": "CONTEMPT CASE NO.",
+  "pl": "APPLICANT",
+  "rl": "RESPONDENTS",
+  "t": "CONTEMPT PETITION UNDER ARTICLE 215 OF THE CONSTITUTION OF INDIA READ WITH SECTION 12 OF THE CONTEMPT OF COURTS ACT, 1971",
+  "d": "Contempt petition",
+  "mp": "C-",
+  "who": "applicant"
+ }
+}

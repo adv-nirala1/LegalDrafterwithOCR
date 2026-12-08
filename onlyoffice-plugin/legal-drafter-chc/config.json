@@ -1,0 +1,23 @@
+{
+  "name": "Legal Drafter CHC",
+  "offered": "LegalDrafterOCR",
+  "guid": "asc.{D4A7E291-8C1F-4B5A-9E3D-7F12B8A6C001}",
+  "version": "1.0.0",
+  "baseUrl": "",
+  "variations": [
+    {
+      "description": "Chhattisgarh High Court Lawyer Toolkit: Insert Cause Titles from scanned ID cards, draft High Court Bail (483 BNSS) from lower court orders, and draft Writ Petitions (Art. 226) from impugned orders.",
+      "url": "index.html",
+      "icons": ["icon.png"],
+      "isViewer": false,
+      "EditorsSupport": ["word"],
+      "isVisual": true,
+      "isModal": false,
+      "isInsideMode": true,
+      "initDataType": "none",
+      "initData": "",
+      "isUpdateOleOnResize": false,
+      "buttons": []
+    }
+  ]
+}

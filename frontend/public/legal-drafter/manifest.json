@@ -1,0 +1,108 @@
+{
+ "name": "Legal Drafter Pro",
+ "version": "2026.11.30",
+ "built": "2026-11-30",
+ "entry": "index.html",
+ "files": [
+  {
+   "path": "README.md",
+   "bytes": 2715,
+   "sha256": "069a6aba78d0827dfdcada85b2e605477a97c6fcf4b5e51e93723f331c5b7e7f"
+  },
+  {
+   "path": "assets/css/ld.css",
+   "bytes": 18361,
+   "sha256": "1a0f7a83e81d22f780d929b2af354aecb808db4ecf8c9abc91f86dc57f89d2b0"
+  },
+  {
+   "path": "assets/css/library.css",
+   "bytes": 2644,
+   "sha256": "a1206994f2b0e11aee5e2358cd9be357768fd38000eb5b25115990e2e31bf452"
+  },
+  {
+   "path": "assets/js/cases.js",
+   "bytes": 25052,
+   "sha256": "94d534d1c734acc2f1462729859fda22add7f1347fd103cef807fd59414caac9"
+  },
+  {
+   "path": "assets/js/compare.js",
+   "bytes": 12965,
+   "sha256": "5aa138c34c9e715be6738d149c9237208e961b61221a040f941e24fd0e8dec84"
+  },
+  {
+   "path": "assets/js/ld-core.js",
+   "bytes": 153255,
+   "sha256": "088d62158cf91179b72f9775e4437ce619f9ecbc3e97e79d43f042ece69b6391"
+  },
+  {
+   "path": "assets/js/ld-db.js",
+   "bytes": 5695,
+   "sha256": "9681b92b1f8667b72da5f2e379f4d6845b8d2d3969abd3f54c25e0aabe1c7b20"
+  },
+  {
+   "path": "assets/js/ld-lib.js",
+   "bytes": 11773,
+   "sha256": "f17e4d72491dada9c4c6f7708980770b6420dc1c3da3eac8112a4a19e5689f4f"
+  },
+  {
+   "path": "assets/js/pro.js",
+   "bytes": 28358,
+   "sha256": "f20408f181e3037985c6679e393533fc507d25fbc3c0d5c8a5c212f9062a57cf"
+  },
+  {
+   "path": "assets/js/router.js",
+   "bytes": 2566,
+   "sha256": "b4419cbddbb0964a1c09e29dc08bc63d02d3dcf8a9fb908d8e32369448e303ea"
+  },
+  {
+   "path": "assets/js/templates.js",
+   "bytes": 14506,
+   "sha256": "5037a1a6471a39a8dd69fc7853346b2ff8e8907e0871825d47bc62086cd13a39"
+  },
+  {
+   "path": "assets/vendor/mammoth.browser.min.js",
+   "bytes": 642759,
+   "sha256": "596ef52239e52d8ee3cee10b2ee4a72596abf900d0e4f468593f956e9f1809b0"
+  },
+  {
+   "path": "data/data.js",
+   "bytes": 8445,
+   "sha256": "1dc2f254e626a3c2a5ee9bdad39e15581fe315e2879e5bc4df73aa1c5c9a6070"
+  },
+  {
+   "path": "data/defaults.json",
+   "bytes": 547,
+   "sha256": "68b563719e2e95210f01d4f8f1bb6dcea4ed20d910706864e8ea7662e9c3635d"
+  },
+  {
+   "path": "data/fields.json",
+   "bytes": 2910,
+   "sha256": "25ed507f1b6349e6be5600956b7cea59ab5c05df7614c3c5128f48250b8b87d2"
+  },
+  {
+   "path": "data/kinds.json",
+   "bytes": 2143,
+   "sha256": "879477f024896283fd4cdbd583d5ca3c258f4bcb3503758f3e8eb458fa50bb5f"
+  },
+  {
+   "path": "data/rules.json",
+   "bytes": 3733,
+   "sha256": "d96629022126a304855873a9be4e6eafe5716dc045107fef24f066389959a173"
+  },
+  {
+   "path": "index.html",
+   "bytes": 1102,
+   "sha256": "907876ed75e7b5e2737c78e812739a31a05de1401d4fc00d52f6ff4bf1b8640b"
+  },
+  {
+   "path": "tests/rule_tests.js",
+   "bytes": 3057,
+   "sha256": "1553911cbdd8de79fc5ff099dfae1ef76f53499ef12b3b4859c2d48097ebd9a8"
+  },
+  {
+   "path": "tools/build_single_file.py",
+   "bytes": 2122,
+   "sha256": "eff9bc1ccd57c5f8f2f99d2455909fb12fd64cf735a42f68fc2ec405ab3dc7e2"
+  }
+ ]
+}

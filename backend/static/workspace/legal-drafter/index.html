@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Legal Drafter Pro</title><link rel="stylesheet" href="assets/css/ld.css"></head><body>
+<nav class="ld-app-nav" aria-label="Application navigation"><a class="ld-app-brand" href="/">Legal Drafter</a><a href="/">Dashboard</a><a class="ld-app-active" href="/legal-drafter/index.html#all">Library</a><a href="/ocr/">OCR &amp; Tools</a><a id="ldAdminNav" href="/legal-drafter/index.html#admin" hidden>Admin</a><button type="button" id="ldSignOut">Sign out</button></nav><script>document.addEventListener("click",function(e){if(e.target&&e.target.id==="ldSignOut"&&window.PRO)PRO.signOut()})</script>
+<script>
+/* Multi-file loader: maps module names to files. Open this index.html directly; no server or internet is needed (except the first PDF import). */
+(function(){var B={data:'data/data.js',tpl:'assets/js/templates.js',pro:'assets/js/pro.js?v=20261206',mam:'assets/vendor/mammoth.browser.min.js',db:'assets/js/ld-db.js',lib:'assets/js/ld-lib.js',core:'assets/js/ld-core.js',cases:'assets/js/cases.js',compare:'assets/js/compare.js'};
+window.LD_LOAD=function(n){return new Promise(function(ok,no){var s=document.createElement('script');s.src=B[n];s.onload=ok;s.onerror=function(){no(new Error('Missing file: '+B[n]))};document.body.appendChild(s)})};
+window.LD_STYLE=function(n){var l=document.createElement('link');l.rel='stylesheet';l.href='assets/css/'+n+'.css';document.head.appendChild(l)}})();
+</script>
+<script src="assets/js/router.js"></script>
+<script src="assets/js/ocr-bridge.js"></script>
+</body></html>
